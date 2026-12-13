@@ -2,7 +2,7 @@
 /** FocusView behavior: condensed flow rows, Think auto-expand/fold, running status, folded tool groups with full card expansion. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type {
@@ -11,7 +11,7 @@ import type {
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionListState, SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
 import { PartialArguments } from '@deepseek-ai/dsh-util-values'
-import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots'
+import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { FocusView } from '../src/client/view/FocusView.tsx'
 import type { FocusViewProps } from '../src/client/contract/props.ts'
 import type { FocusScrollPosition } from '../src/client/contract/props.ts'
@@ -2260,8 +2260,8 @@ describe('plugin apply', () => {
       }
     }
     new RemoteService(ctx)
-    ctx.provide('remote.session', {
-      openWorkspacePath: async () => ({ ok: true, value: undefined }),
+    ctx.provide('remote.desktopFiles', {
+      open: async () => ({ ok: true, value: undefined }),
     })
     ctx.provide('remote.messageFeedback', {
       list: async () => ({ ok: true, value: { ok: true, value: { items: [] } } }),

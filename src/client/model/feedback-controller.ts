@@ -295,10 +295,8 @@ export class MessageFeedbackController implements HostObservable<MessageFeedback
         return carrierFailure(carried.error)
       }
       const result = carried.value
-      if (!result.ok) {
-        this.publish({ status: 'error', items: this.view.items, error: describe(result.error.code) })
-        return fail(result.error.code)
-      }
+      // dsh 0.3.0: `list` has no business failure — the result type is a plain
+      // success, so only the carrier envelope above can fail.
       const items = new Map<MessageId, MessageFeedbackItem>()
       for (const item of result.value.items) items.set(item.messageId, item)
       this.publish({ status: 'ready', items, error: null })

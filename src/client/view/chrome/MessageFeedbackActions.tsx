@@ -16,13 +16,14 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  IconDislikeOutlineRegular, IconLikeOutlineRegular, Tooltip, useAnchoredPosition,
+  IconDislikeOutlineRegular, IconLikeOutlineRegular, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
 import type { MessageId } from '@deepseek-ai/dsh-client-connection/client'
 import type { MessageFeedbackRating } from '@deepseek-ai/dsh-message-feedback/types'
 import type { MessageFeedbackActionResult, MessageFeedbackView } from '../../model/feedback-controller.ts'
 import type { FocusTranslate } from '../../contract/props.ts'
+import { useAnchoredPosition } from './anchored-position.ts'
 import css from './MessageFeedbackActions.module.css'
 
 /** The shared feedback verbs and view hook the focus view injects (the chat

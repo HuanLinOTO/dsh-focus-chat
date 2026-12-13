@@ -49,6 +49,9 @@ export const CHAT_KIND_DISPOSITION = {
   'command': 'command',
   'compaction': 'compaction',
   'context': 'message',
+  // 0.2.3's fork divider: it carries no data and the condensed surface has no
+  // divider of its own, so the node contributes no row (never an unknown row).
+  'inherited-history': 'dropped',
   'manual-compaction': 'manual-compaction',
   'model-retry': 'retry',
   'steering': 'message',
@@ -165,7 +168,9 @@ function flowItemOf(
         outcomeError: outcome !== null && outcome.kind === 'error',
         running: outcome === null,
         compaction: manual.compaction === null ? null : {
-          summary: manual.compaction.summary,
+          // 0.2.3's CompactionSummaryNode no longer carries the summary text in
+          // the node (the chat view fetches it on demand); nothing to show.
+          summary: null,
           shadowedItemCount: manual.compaction.shadowedItemCount,
           shadowedTokenCount: manual.compaction.shadowedTokenCount,
         },
@@ -176,7 +181,9 @@ function flowItemOf(
       return {
         kind: 'compaction',
         nodeKey: key,
-        summary: compaction.summary,
+        // The node carries only the marker and the shadowed tallies in 0.2.3;
+        // the summary text moved behind the chat view's on-demand preview.
+        summary: null,
         shadowedItemCount: compaction.shadowedItemCount,
         shadowedTokenCount: compaction.shadowedTokenCount,
       }
@@ -214,6 +221,10 @@ function flowItemOf(
     case 'turn-process':
       // Control node: the official turn fold's measurement rides the turn
       // fold row; the node itself never renders (TURN_PROCESS_INDEPENDENT_KINDS).
+      return null
+    case 'inherited-history':
+      // Fork divider: chrome for the ≥0.2.3 chat transcript only. The condensed
+      // surface has no divider row, so the node adds nothing to the flow.
       return null
     case 'system-prompt': {
       const prompt = data as { text: string }

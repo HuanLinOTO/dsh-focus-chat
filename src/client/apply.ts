@@ -4,7 +4,7 @@
 /** Required services: the view slot, the locale registry, sessions, the connection facts, the Conversation image resolver, and the Remote namespaces. */
 export const inject = [
   'slots', 'locale', 'sessions', 'uiConversation', 'connection',
-  'remote', 'remote.session', 'remote.messageFeedback', 'uiWorkspace',
+  'remote', 'remote.desktopFiles', 'remote.messageFeedback', 'uiWorkspace',
 ]
 import type { Context } from '@deepseek-ai/cordis'
 // Type-only service merges consumed by the apply world.
@@ -13,6 +13,9 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
+// dsh 0.3.0: native file actions moved to the `desktopFiles` Remote namespace,
+// whose `TypertClientRemote` entry is declared by this package's `/remote` face.
+import type {} from '@deepseek-ai/dsh-api-workspace-files/remote'
 import { resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
@@ -98,7 +101,9 @@ export function apply(ctx: Context): void {
         // reject upward so the focus view's in-page open dialog surfaces them.
         openFile: async (path) => {
           const cwd = ctx.sessions.list.getSnapshot().byId[sessionId]?.cwd
-          const result = await ctx.remote.session.openWorkspacePath({
+          // dsh 0.3.0 moved the native file actions out of the `session`
+          // Remote namespace: `session/openWorkspacePath` → `desktopFiles/open`.
+          const result = await ctx.remote.desktopFiles.open({
             path: resolveWorkspacePath(cwd, path),
           })
           if (!result.ok) throw new Error(`path open failed: ${result.error.message}`)
